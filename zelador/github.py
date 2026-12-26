@@ -28,10 +28,17 @@ _opener = urllib.request.build_opener(_NoRedirect)
 
 
 class GitHub:
-    def __init__(self, base_url: str, token: str = "", timeout: int = 60):
-        self.base = base_url.rstrip("/")
+    def __init__(self, base_url: str = "", token: str = "", timeout: int = 60, resolver=None):
+        self._base = base_url.rstrip("/")
+        self._resolver = resolver  # chamado na primeira requisição se a base ainda não existir
         self.token = token
         self.timeout = timeout
+
+    @property
+    def base(self) -> str:
+        if not self._base and self._resolver:
+            self._base = self._resolver().rstrip("/")
+        return self._base
 
     def _headers(self, accept: str) -> dict:
         h = {

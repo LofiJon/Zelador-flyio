@@ -32,7 +32,26 @@ def main(argv: list[str]) -> int:
         print(json.dumps(state.recent(), ensure_ascii=False, indent=2))
         return 0
 
-    gh = GitHub(cfg.resolve_github_base(), cfg.github_token)
+    if cmd == "serve":
+        # O receptor sobe mesmo sem o conector pronto, para o ping do GitHub funcionar.
+        # O gateway é descoberto na primeira run com falha.
+        try:
+            cfg.resolve_github_base()
+        except RuntimeError as err:
+            logging.warning("%s O servidor sobe assim mesmo e tenta de novo na primeira falha.", err)
+        gh = GitHub(cfg.github_base, cfg.github_token, resolver=cfg.resolve_github_base)
+        httpd = serve(cfg, Receiver(cfg, state, Pipeline(cfg, state, gh).handle))
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        return 0
+
+    try:
+        gh = GitHub(cfg.resolve_github_base(), cfg.github_token)
+    except RuntimeError as err:
+        print(err)
+        return 1
 
     if cmd == "check":
         print("gateway GitHub:", cfg.github_base)
@@ -63,14 +82,6 @@ def main(argv: list[str]) -> int:
             print("nada a fazer:", reason)
             return 1
         print(json.dumps(pipeline.handle(run), ensure_ascii=False, indent=2))
-        return 0
-
-    if cmd == "serve":
-        httpd = serve(cfg, Receiver(cfg, state, pipeline.handle))
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            pass
         return 0
 
     print(__doc__)

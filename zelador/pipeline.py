@@ -28,7 +28,7 @@ class Pipeline:
         self.state.update(key, "baixando logs", url=run.html_url)
         try:
             jobs = logs.failed_job_logs(self.gh, run.repo, run.run_id, run.run_attempt)
-        except GitHubError as err:
+        except (GitHubError, RuntimeError) as err:
             self.state.update(key, "erro", erro=str(err))
             log.error("falha ao listar jobs de %s: %s", key, err)
             return {"status": "erro", "erro": str(err)}

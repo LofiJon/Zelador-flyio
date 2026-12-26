@@ -30,8 +30,7 @@ echo "== Serviço =="
 sprite-env services create zelador --cmd bash --args "$APP_DIR/scripts/run.sh" --dir "$APP_DIR" --http-port 8080 \
   || echo "(o serviço já existe? veja: sprite-env services list)"
 
-sleep 2
-curl -fsS localhost:8080/healthz && echo
+"$APP_DIR/scripts/reiniciar.sh" || true
 echo
 echo "Segredo do webhook (cole no GitHub):"
 grep ZELADOR_WEBHOOK_SECRET "$ENV_FILE" | cut -d= -f2

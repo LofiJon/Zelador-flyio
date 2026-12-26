@@ -84,14 +84,14 @@ class Config:
             if info.get("match") == "connected":
                 self.github_base = info["connector"]["gateway_base_url"].rstrip("/")
                 return self.github_base
-            raise SystemExit(
+            raise RuntimeError(
                 "O conector GitHub não está liberado para este Sprite "
-                f"(match={info.get('match')!r}). Veja o README, passo 3."
+                f"(match={info.get('match')!r}). Veja o README, passo 2."
             )
         if self.github_token:
             self.github_base = "https://api.github.com"
             return self.github_base
-        raise SystemExit("Sem gateway do GitHub: rode dentro de um Sprite ou defina ZELADOR_GITHUB_BASE.")
+        raise RuntimeError("Sem gateway do GitHub: rode dentro de um Sprite ou defina ZELADOR_GITHUB_BASE.")
 
     def repo_allowed(self, full_name: str) -> bool:
         return not self.repos or full_name.lower() in self.repos
