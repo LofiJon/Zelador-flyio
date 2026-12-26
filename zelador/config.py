@@ -36,7 +36,8 @@ class Config:
     # Quando verdadeiro, não escreve nada no GitHub (sem branch, PR, issue).
     dry_run: bool = True
     claude_bin: str = "claude"
-    claude_model: str = ""
+    claude_model: str = "sonnet"
+    claude_effort: str = "medium"
     claude_budget_usd: str = "1.50"
     # Confiança mínima (0 a 1) para abrir draft PR em vez de issue.
     min_confidence: float = 0.7
@@ -57,7 +58,8 @@ class Config:
             repos=[r.lower() for r in _list(os.environ.get("ZELADOR_REPOS"))],
             dry_run=_bool(os.environ.get("ZELADOR_DRY_RUN"), True),
             claude_bin=os.environ.get("ZELADOR_CLAUDE_BIN", "claude"),
-            claude_model=os.environ.get("ZELADOR_CLAUDE_MODEL", ""),
+            claude_model=os.environ.get("ZELADOR_CLAUDE_MODEL", "sonnet"),
+            claude_effort=os.environ.get("ZELADOR_CLAUDE_EFFORT", "medium"),
             claude_budget_usd=os.environ.get("ZELADOR_CLAUDE_BUDGET_USD", "1.50"),
             min_confidence=float(os.environ.get("ZELADOR_MIN_CONFIDENCE", "0.7")),
             max_changed_files=int(os.environ.get("ZELADOR_MAX_CHANGED_FILES", "8")),

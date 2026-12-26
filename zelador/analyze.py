@@ -127,6 +127,14 @@ def build_command(cfg: Config, prompt: str, can_edit: bool) -> list[str]:
     cmd += ["--permission-mode", "acceptEdits" if can_edit else "default"]
     if has("--max-budget-usd"):
         cmd += ["--max-budget-usd", cfg.claude_budget_usd]
+    # Contexto enxuto: sem servidores MCP, skills ou comandos extras instalados no Sprite.
+    # Cada um deles soma milhares de tokens a cada volta e encarece a análise.
+    if has("--strict-mcp-config"):
+        cmd += ["--strict-mcp-config"]
+    if has("--disable-slash-commands"):
+        cmd += ["--disable-slash-commands"]
+    if cfg.claude_effort and has("--effort"):
+        cmd += ["--effort", cfg.claude_effort]
     if cfg.claude_model:
         cmd += ["--model", cfg.claude_model]
     return cmd
@@ -139,6 +147,15 @@ def run_claude(cfg: Config, workdir: Path, run: FailedRun, jobs: list[JobLog], c
     except (OSError, subprocess.TimeoutExpired) as err:
         return Analysis.failed(f"Falha ao rodar o Claude Code: {err}")
     if proc.returncode != 0:
+        try:
+            env = json.loads(proc.stdout)
+        except (json.JSONDecodeError, TypeError):
+            env = {}
+        if isinstance(env, dict) and env.get("subtype") == "error_max_budget_usd":
+            return Analysis.failed(
+                f"O Claude Code atingiu o teto de US$ {cfg.claude_budget_usd} por análise "
+                f"(gasto estimado US$ {env.get('total_cost_usd', 0):.2f}). "
+                "Aumente ZELADOR_CLAUDE_BUDGET_USD ou use um modelo mais barato.")
         detail = (proc.stderr.strip() or proc.stdout.strip() or "(sem mensagem)")[-1500:]
         return Analysis.failed(f"Claude Code saiu com código {proc.returncode}: {detail}")
     try:

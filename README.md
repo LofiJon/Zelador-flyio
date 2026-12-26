@@ -133,7 +133,8 @@ python3 -m zelador hook OWNER/REPO URL   # cadastra o webhook
 | `ZELADOR_REPOS` | todos | lista `owner/repo` vigiados |
 | `ZELADOR_MIN_CONFIDENCE` | `0.7` | confiança mínima para abrir PR |
 | `ZELADOR_MAX_CHANGED_FILES` | `8` | acima disso vira issue |
-| `ZELADOR_CLAUDE_MODEL` | padrão do CLI | modelo do Claude Code |
+| `ZELADOR_CLAUDE_MODEL` | `sonnet` | modelo do Claude Code |
+| `ZELADOR_CLAUDE_EFFORT` | `medium` | esforço do modelo (low, medium, high) |
 | `ZELADOR_CLAUDE_BUDGET_USD` | `1.50` | teto de gasto por análise |
 | `ZELADOR_NOTIFY_URL` | vazio | tópico ntfy para o aviso no celular |
 | `ZELADOR_GITHUB_BASE` | descoberto | URL do gateway (só para depurar) |
