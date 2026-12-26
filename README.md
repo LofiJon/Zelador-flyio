@@ -75,10 +75,9 @@ Uma das opções:
 ### 4. Código e serviço (dentro do Sprite)
 
 ```bash
-fly sprites file push -o SUA-ORG -s zelador ./zelador.tar.gz /home/sprite/zelador.tar.gz
 fly sprites console -o SUA-ORG -s zelador
 # já dentro do Sprite:
-mkdir -p ~/zelador && tar xzf ~/zelador.tar.gz -C ~/zelador
+git clone https://github.com/LofiJon/Zelado-flyio ~/zelador
 ~/zelador/scripts/setup-sprite.sh
 ```
 
