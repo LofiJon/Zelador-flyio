@@ -1,14 +1,19 @@
-name: CI
+name: Demo calculadora
 on:
   push:
+    paths: ["demo/**", ".github/workflows/demo.yml"]
   pull_request:
+    paths: ["demo/**", ".github/workflows/demo.yml"]
 jobs:
   testes:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Rodar testes
+      - name: Rodar testes da calculadora
         run: python -m unittest -v

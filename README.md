@@ -77,7 +77,7 @@ Uma das opções:
 ```bash
 fly sprites console -o SUA-ORG -s zelador
 # já dentro do Sprite:
-git clone https://github.com/LofiJon/Zelado-flyio ~/zelador
+git clone https://github.com/LofiJon/Zelador-flyio ~/zelador
 ~/zelador/scripts/setup-sprite.sh
 ```
 
@@ -104,7 +104,7 @@ Ou, de dentro do Sprite, com o escopo `admin:repo_hook` no conector:
 
 ```bash
 cd ~/zelador && set -a && . ~/.zelador.env && set +a
-python3 -m zelador hook LofiJon/zelador-demo https://SUA-URL-DO-SPRITE
+python3 -m zelador hook LofiJon/Zelador-flyio https://SUA-URL-DO-SPRITE
 ```
 
 O GitHub manda um `ping` na hora; em Recent Deliveries ele deve aparecer com 200.
@@ -148,5 +148,7 @@ Os testes sobem um GitHub falso e um Claude Code falso, sem rede.
 
 ## Demo
 
-A pasta `demo/` é o repositório-alvo: uma calculadora com testes. Troque
-`a + b` por `a - b`, faça push, e o Zelador abre o draft PR com o conserto.
+A pasta `demo/` tem uma calculadora com testes e o workflow "Demo calculadora".
+Numa branch, troque `a + b` por `a - b` em `demo/calc.py` e faça push: o
+workflow falha e o Zelador abre o draft PR com o conserto. Passo a passo em
+`demo/README.md`.
