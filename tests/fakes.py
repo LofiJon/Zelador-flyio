@@ -116,6 +116,9 @@ def fake_claude(dir_: Path, confidence: float, edit: bool) -> Path:
         #!/usr/bin/env python3
         import json, sys, pathlib
         args = sys.argv[1:]
+        if args == ["--help"]:
+            print("--json-schema <schema> --tools <tools...> --max-budget-usd <amount>")
+            sys.exit(0)
         with open({str(dir_ / 'args.json')!r}, "w") as f:
             json.dump(args, f)
         if {edit!r}:

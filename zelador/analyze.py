@@ -94,26 +94,53 @@ def _parse(stdout: str) -> dict:
     return json.loads(match.group(0)) | {"_cost": envelope.get("total_cost_usd", 0)}
 
 
-def run_claude(cfg: Config, workdir: Path, run: FailedRun, jobs: list[JobLog], can_edit: bool) -> Analysis:
+_HELP_CACHE: dict[str, str] = {}
+
+
+def _help(bin_: str) -> str:
+    """Texto do --help do Claude Code, para só usar as opções que a versão instalada tem."""
+    if bin_ not in _HELP_CACHE:
+        try:
+            out = subprocess.run([bin_, "--help"], capture_output=True, text=True, timeout=60)
+            _HELP_CACHE[bin_] = out.stdout + out.stderr
+        except (OSError, subprocess.TimeoutExpired):
+            _HELP_CACHE[bin_] = ""
+    return _HELP_CACHE[bin_]
+
+
+def build_command(cfg: Config, prompt: str, can_edit: bool) -> list[str]:
+    help_text = _help(cfg.claude_bin)
+    has = lambda flag: flag in help_text  # noqa: E731
     # Só ferramentas de arquivo: sem Bash e sem web, para que um log malicioso
     # não consiga rodar comandos nem mandar dados para fora.
     tools = "Read,Grep,Glob,Edit,Write" if can_edit else "Read,Grep,Glob"
-    cmd = [
-        cfg.claude_bin, "-p", build_prompt(run, jobs),
-        "--output-format", "json",
-        "--json-schema", json.dumps(SCHEMA),
-        "--tools", tools,
-        "--permission-mode", "acceptEdits" if can_edit else "default",
-        "--max-budget-usd", cfg.claude_budget_usd,
-    ]
+    cmd = [cfg.claude_bin, "-p", prompt, "--output-format", "json"]
+    if has("--json-schema"):
+        cmd += ["--json-schema", json.dumps(SCHEMA)]
+    else:
+        prompt += "\n\nResponda no fim só com um objeto JSON com as chaves: " + ", ".join(SCHEMA["properties"])
+        cmd[2] = prompt
+    if has("--tools "):
+        cmd += ["--tools", tools]
+    else:
+        cmd += ["--allowedTools", tools, "--disallowedTools", "Bash,WebFetch,WebSearch,Task"]
+    cmd += ["--permission-mode", "acceptEdits" if can_edit else "default"]
+    if has("--max-budget-usd"):
+        cmd += ["--max-budget-usd", cfg.claude_budget_usd]
     if cfg.claude_model:
         cmd += ["--model", cfg.claude_model]
+    return cmd
+
+
+def run_claude(cfg: Config, workdir: Path, run: FailedRun, jobs: list[JobLog], can_edit: bool) -> Analysis:
+    cmd = build_command(cfg, build_prompt(run, jobs), can_edit)
     try:
         proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=900)
     except (OSError, subprocess.TimeoutExpired) as err:
         return Analysis.failed(f"Falha ao rodar o Claude Code: {err}")
     if proc.returncode != 0:
-        return Analysis.failed(f"Claude Code saiu com código {proc.returncode}: {proc.stderr[-800:]}")
+        detail = (proc.stderr.strip() or proc.stdout.strip() or "(sem mensagem)")[-1500:]
+        return Analysis.failed(f"Claude Code saiu com código {proc.returncode}: {detail}")
     try:
         data = _parse(proc.stdout)
     except (ValueError, json.JSONDecodeError) as err:
